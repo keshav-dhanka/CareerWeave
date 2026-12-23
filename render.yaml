@@ -1,0 +1,38 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: careerweave-api
+    runtime: python
+    plan: free
+    region: singapore          # pick the region closest to your TiDB cluster
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers lets the rate limiter see the real client IP behind Render's proxy
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DB_SSL
+        value: "true"
+      - key: DB_PORT
+        value: "4000"
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "720"
+      # Secrets: set these in the Render dashboard (sync: false = never stored in git)
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      # Your Vercel URL, e.g. https://careerweave.vercel.app (comma-separate several)
+      - key: ALLOWED_ORIGINS
+        sync: false

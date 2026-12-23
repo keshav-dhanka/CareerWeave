@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /roadmap/
+
+Sitemap: https://career-weave.vercel.app/sitemap.xml
