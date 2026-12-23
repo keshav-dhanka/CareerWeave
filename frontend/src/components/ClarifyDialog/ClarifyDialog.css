@@ -8,7 +8,6 @@
   padding: 1.25rem;
   background: rgba(11, 14, 20, 0.7);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   animation: cdFade 0.25s ease-out;
 }
 
@@ -24,7 +23,6 @@
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   animation: cdRise 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   scrollbar-width: none;

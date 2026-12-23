@@ -9,12 +9,11 @@ __pycache__/
 *$py.class
 
 # Local Experimental testing, extra files
-playground/
+local/
+CHANGELOG.md
 
 # Editor / IDE settings
 .vscode/
 .idea/
 .DS_Store
 
-# Local work folder: personal scripts and notes, never pushed
-local/

@@ -55,7 +55,6 @@
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border-radius: 1.25rem;
   box-shadow: 0 1rem 1.5rem rgba(0, 0, 0, 0.5);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -110,7 +109,6 @@
   cursor: pointer;
   transition: all 0.3s ease;
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .filter-pill:hover {

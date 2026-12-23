@@ -60,7 +60,6 @@
   background: rgba(23, 23, 23, 0.95);
   /* Darker, less transparent background */
   backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
   color: #ffffff;
   text-align: center;
   border-radius: 0.75rem;
