@@ -6,12 +6,12 @@
 export const AI_MODELS = [
   { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', hint: 'Fastest, light on quota', group: 'main', isDefault: true },
   { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite', hint: 'Fast and efficient', group: 'main' },
-  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', hint: 'Newest, most capable', group: 'main' },
-  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', hint: 'Balanced quality and speed', group: 'main' },
   { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash', hint: 'Previous generation', group: 'more' },
-  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite', hint: 'Oldest, most available', group: 'more' },
-  { id: 'gemini-helium', label: 'Gemini Helium', hint: 'Experimental', group: 'more' },
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', hint: 'Experimental', group: 'more' },
+  { id: 'gemini-helium', label: 'Gemini Helium', hint: 'Experimental', group: 'more' },
+  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', hint: 'Balanced quality and speed', group: 'main' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', hint: 'Newest, most capable', group: 'main' },
+  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite', hint: 'Oldest, most available', group: 'more' },
 ];
 
 export const DEFAULT_MODEL_ID = AI_MODELS.find((m) => m.isDefault).id;

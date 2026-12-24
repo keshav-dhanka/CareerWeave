@@ -80,6 +80,33 @@ class TestGenerator(unittest.TestCase):
         self.assertTrue(session.switched)
         self.assertFalse(session.requested_limit_reached)
 
+    def test_timed_out_call_falls_back_to_next_model(self, MockClient):
+        """A call that hangs past the time limit is treated like an unavailable model: use the next one."""
+        instance = MagicMock()
+        MockClient.return_value.__enter__.return_value = instance
+        instance.models.generate_content.side_effect = [Exception("The read operation timed out"), _ok_response()]
+        session = ModelSession("gemini-3.6-flash")
+
+        self.assertIsNotNone(weave_from_prompt("anything", session=session))
+
+        used = _used_models(instance)
+        self.assertEqual(used[0], "gemini-3.6-flash")
+        self.assertNotEqual(used[1], "gemini-3.6-flash")
+        self.assertTrue(session.switched)
+        self.assertFalse(session.requested_limit_reached)
+
+    def test_client_gets_time_limit_and_no_sdk_retry(self, MockClient):
+        from backend.generator import EXTRACT_TIMEOUT_S
+        instance = MagicMock()
+        MockClient.return_value.__enter__.return_value = instance
+        instance.models.generate_content.return_value = _ok_response()
+
+        weave_from_prompt("anything")
+
+        options = MockClient.call_args.kwargs["http_options"]
+        self.assertEqual(options.timeout, int(EXTRACT_TIMEOUT_S * 1000))
+        self.assertEqual(options.retry_options.attempts, 1)
+
     def test_overloaded_model_at_start_still_falls_back(self, MockClient):
         """Overload (503) is not a quota limit: it keeps falling back to the next model."""
         instance = MagicMock()
@@ -135,7 +162,7 @@ class TestModelMemory(unittest.TestCase):
         session.has_responded = True  # mid-generation, so switching is allowed
 
         self.assertIsNotNone(weave_from_prompt("x", session=session))
-        self.assertEqual(session.current, "gemini-3.8-flash")  # skipped the cooling-down model
+        self.assertEqual(session.current, MODELS[2])  # skipped the cooling-down model (MODELS[1])
 
     def test_overloaded_pick_is_skipped_silently_at_the_start(self, MockClient):
         instance = MagicMock()

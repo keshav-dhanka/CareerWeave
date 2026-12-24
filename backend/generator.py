@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from google.genai import Client
+from google.genai import Client, types
 from dotenv import load_dotenv
 from pydantic_core import ValidationError
 from pydantic import BaseModel
@@ -20,7 +20,15 @@ gemini_api_key = os.getenv('GEMINI_API_KEY')
 _QUOTA_MARKERS = ("429", "resource_exhausted", "quota")
 
 # Errors that mean "this model can't serve the request right now": move on to the next model.
-_SWITCH_MODEL_MARKERS = ("429", "resource_exhausted", "quota", "404", "not found", "503", "overloaded", "unavailable")
+_SWITCH_MODEL_MARKERS = (
+    "429", "resource_exhausted", "quota", "404", "not found", "503", "overloaded", "unavailable",
+    "timed out", "timeout", "deadline",  # a call that hangs counts as "can't serve now"
+)
+
+# Per-call time limits in seconds. Measured normal times are 1-5 s (pass 1) and 6-11 s (pass 2); the
+# 3.1-flash-lite spikes were 44-192 s. Override with env vars if Gemini is slower for you.
+EXTRACT_TIMEOUT_S = float(os.getenv("GEMINI_EXTRACT_TIMEOUT_S", "25"))
+ROADMAP_TIMEOUT_S = float(os.getenv("GEMINI_ROADMAP_TIMEOUT_S", "50"))
 
 
 class ModelSession:
@@ -62,8 +70,8 @@ class ModelSession:
         return True
 
 
-def _gemini_generate_with_retry(system_instruction: str, prompt_contents: str, response_schema: type[BaseModel], retries: int = 3, session: ModelSession | None = None):
-    """Unified handler for Gemini AI generation with retries and automatic model fallback."""
+def _gemini_generate_with_retry(system_instruction: str, prompt_contents: str, response_schema: type[BaseModel], retries: int = 3, session: ModelSession | None = None, timeout_s: float = ROADMAP_TIMEOUT_S):
+    """Unified handler for Gemini AI generation with retries, a per-call time limit and automatic model fallback."""
     session = session or ModelSession()
     if not gemini_api_key:
         logger.error("Environment configuration error: Missing GEMINI_API_KEY.")
@@ -81,7 +89,13 @@ def _gemini_generate_with_retry(system_instruction: str, prompt_contents: str, r
             if reason == "unavailable" and session.advance():
                 logger.info(f"Picked model {session.requested} is unavailable; starting on {session.current}.")
         try:
-            with Client(api_key=gemini_api_key) as client:
+            # timeout is per HTTP call (milliseconds); the SDK's own 5x retry is off so that one slow
+            # call cannot multiply the wait. Our loop below handles retry and model switching.
+            http_options = types.HttpOptions(
+                timeout=int(timeout_s * 1000),
+                retry_options=types.HttpRetryOptions(attempts=1),
+            )
+            with Client(api_key=gemini_api_key, http_options=http_options) as client:
                 response = client.models.generate_content(
                     model=session.current,
                     config={
@@ -141,6 +155,7 @@ def weave_from_prompt(user_prompt: str, session: ModelSession | None = None) -> 
         prompt_contents=user_prompt,
         response_schema=CareerContext,
         session=session,
+        timeout_s=EXTRACT_TIMEOUT_S,
     )
 
 

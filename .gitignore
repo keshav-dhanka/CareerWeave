@@ -11,6 +11,7 @@ __pycache__/
 # Local Experimental testing, extra files
 local/
 CHANGELOG.md
+RULES.md
 
 # Editor / IDE settings
 .vscode/
